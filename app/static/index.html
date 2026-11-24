@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevOps Practice — Rút gọn link</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">⌁</span>
+      <span>DevOps Practice</span>
+    </div>
+    <div class="topbar-right">
+      <span id="health" class="pill pill-muted" title="Trạng thái server và database">Đang kiểm tra…</span>
+      <button type="button" class="btn btn-small" id="key-btn">API key</button>
+      <a class="link-muted" href="/docs" target="_blank" rel="noopener">API docs</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="tab-panel">
+      <div id="auth-card" class="card card-auth" hidden>
+        <h2>Nhập API key</h2>
+        <p id="auth-message" class="muted">Server yêu cầu API key để quản lý link. Key được lưu trong trình duyệt này.</p>
+        <form id="auth-form" class="row" autocomplete="off">
+          <div class="field grow">
+            <label for="api-key-input">API key</label>
+            <input id="api-key-input" type="password" required placeholder="Dán API key (giá trị API_KEY trong file .env)">
+          </div>
+          <div class="field field-action btn-group">
+            <button type="button" class="btn" id="key-clear">Xóa key đã lưu</button>
+            <button type="submit" class="btn btn-primary">Lưu</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h1>Rút gọn link</h1>
+        <p class="muted">Dán một đường dẫn dài, nhận về link ngắn để chia sẻ.</p>
+
+        <form id="link-form" class="form" autocomplete="off">
+          <div class="field grow">
+            <label for="target_url">Đường dẫn gốc</label>
+            <input id="target_url" name="target_url" type="url" required
+                   placeholder="https://www.example.com/mot/duong/dan/rat/dai">
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="custom_code">Mã tùy chỉnh <span class="muted">(không bắt buộc)</span></label>
+              <input id="custom_code" name="custom_code" type="text" minlength="3" maxlength="32"
+                     pattern="[A-Za-z0-9_\-]+" placeholder="vd: khuyen-mai">
+            </div>
+            <div class="field">
+              <label for="expires_at">Hết hạn lúc <span class="muted">(không bắt buộc)</span></label>
+              <input id="expires_at" name="expires_at" type="datetime-local">
+            </div>
+            <div class="field field-action">
+              <button type="submit" class="btn btn-primary">Rút gọn</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="link-result" class="result" hidden>
+          <span class="muted">Link của bạn:</span>
+          <a id="result-url" class="result-url" target="_blank" rel="noopener"></a>
+          <button type="button" class="btn btn-small" id="result-copy">Sao chép</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Tổng số link</span><span id="stat-total" class="stat-value">–</span></div>
+        <div class="stat"><span class="stat-label">Lượt click (trang này)</span><span id="stat-clicks" class="stat-value">–</span></div>
+        <div class="stat"><span class="stat-label">Đang hoạt động (trang này)</span><span id="stat-active" class="stat-value">–</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Danh sách link</h2>
+          <button type="button" class="btn btn-small" id="links-refresh">Làm mới</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Link ngắn</th>
+                <th>Đường dẫn gốc</th>
+                <th class="num">Click</th>
+                <th>Trạng thái</th>
+                <th>Hết hạn</th>
+                <th class="actions-col">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="links-body"></tbody>
+          </table>
+        </div>
+        <p id="links-empty" class="empty" hidden>Chưa có link nào. Hãy tạo link đầu tiên ở trên.</p>
+        <div class="pager">
+          <span id="links-range" class="muted"></span>
+          <div>
+            <button type="button" class="btn btn-small" id="links-prev">← Trước</button>
+            <button type="button" class="btn btn-small" id="links-next">Sau →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
