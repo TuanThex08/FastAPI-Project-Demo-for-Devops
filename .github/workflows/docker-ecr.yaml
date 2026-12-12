@@ -1,0 +1,50 @@
+name: Docker-ECR
+
+on:
+    push:
+        branches: [master]
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: "Tag cho image"
+                required: true
+                default: "latest"
+
+
+env:
+    AWS_REGION: ap-southeast-2
+    ECR_REPOSITORY: devopstu
+
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: astral-sh/setup-uv@v3
+              with:
+                enable-cache: true
+            - run: uv sync --frozen --all-extras
+            - run: uv run ruff check
+            - run: uv run pytest
+    build-push:
+        needs: test
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: aws-actions/configure-aws-credentials@v4
+              with:
+                aws-region: ${{ env.AWS_REGION }}
+                aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+                aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+            - id: ecr
+              uses: aws-actions/amazon-ecr-login@v2
+
+            - name: Build & push
+              env: 
+                IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
+                TAG: ${{ inputs.tag || 'latest' }}
+              run: |
+                docker build -t $IMAGE:${{github.sha}} -t $IMAGE:$TAG .
+                docker push --all-tags $IMAGE
+              

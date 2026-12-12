@@ -1,0 +1,46 @@
+name: Terraform
+
+on: 
+    pull_request:
+        paths: ["terraform/**"]
+    push:
+        branches: [master]
+        paths: ["terraform/**"]
+    workflow_dispatch:
+        inputs:
+            action:
+                description: "Chon hanh dong"
+                type: choice
+                options: [plan,apply,destroy]
+                default: plan
+env:
+    AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+    AWS_SECRET_ACCESS_KEY : ${{secrets.AWS_SECRET_ACCESS_KEY}}
+
+jobs:
+    terraform:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: terraform
+        steps:
+            - uses: actions/checkout@v4
+            - uses: hashicorp/setup-terraform@v3
+              with:
+                terraform_version: "1.10.5"
+            - run: terraform fmt -check
+            - run: terraform init
+            - run: terraform validate
+            - run: terraform plan
+
+            - name: Apply
+              if: github.event_name == 'push' || inputs.action == 'apply'
+              run: terraform apply -auto-approve
+
+            - name: Destroy
+              if: inputs.action == 'destroy'
+              run: terraform destroy -auto-approve
+
+            
+
+

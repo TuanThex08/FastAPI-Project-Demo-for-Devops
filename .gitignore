@@ -19,3 +19,8 @@ wheels/
 .coverage
 htmlcov/
 
+*.tfstate
+*.tfvars
+.terraform/
+*tfstate.backup
+

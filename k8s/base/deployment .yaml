@@ -1,0 +1,9 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: devopsTu
+  labels:
+      app.kurbernetes.io/name: api
+      app.kurbernetes.io/partof: devopstu
+
