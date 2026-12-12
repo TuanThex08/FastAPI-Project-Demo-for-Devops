@@ -1,12 +1,12 @@
 resource "aws_ecr-repository" "name" {
-    name = lower(var.project_name)
-    image_tag_mutability = "MUTABLE"
-    force_delete = true
-    image_delete = true
-    image_scanning_configuration {
-        scan_on_push = true
-    }
-  
+  name                 = lower(var.project_name)
+  image_tag_mutability = "MUTABLE"
+  force_delete         = true
+  image_delete         = true
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+
 }
 resource "aws_ecr_lifecycle_policy" "app" {
   repository = aws_ecr_repository.app.name
